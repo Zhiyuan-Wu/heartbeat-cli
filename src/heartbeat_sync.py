@@ -36,6 +36,8 @@ def escape_markdown(text: str) -> str:
 def format_task_entry(task: Task) -> str:
     """Format a task as a HEARTBEAT.md TODO entry.
 
+    Displays all non-empty fields including extra_fields.
+
     Args:
         task: The task to format
 
@@ -50,27 +52,53 @@ def format_task_entry(task: Task) -> str:
     }.get(task.status, " ")
 
     lines = []
-    lines.append(f"- [{status_indicator}] {task.id}: {task.raw_user_request[:50]}...")
+    lines.append(f"- [{status_indicator}] {task.id}:")
+
+    # Core fields - display all non-empty fields
+    if task.raw_user_request:
+        lines.append(f"  - Raw User Request: {task.raw_user_request}")
 
     if task.raw_reference:
-        lines.append(f"  - Raw User Request: {task.raw_user_request[:100]}")
         lines.append(f"  - Raw Reference: {task.raw_reference}")
-    else:
-        lines.append(f"  - Raw User Request: {task.raw_user_request[:100]}")
 
     if task.ideas:
         lines.append(f"  - Idea:")
         for idea in task.ideas:
             lines.append(f"    - {idea}")
 
-    lines.append(f"  - Status: {task.status}")
+    if task.status:
+        lines.append(f"  - Status: {task.status}")
 
     if task.result:
-        result_preview = task.result[:100] + "..." if len(task.result) > 100 else task.result
+        result_preview = task.result[:200] + "..." if len(task.result) > 200 else task.result
         lines.append(f"  - Result: {result_preview}")
 
     if task.result_file:
         lines.append(f"  - Result File: {task.result_file}")
+
+    if task.created_at:
+        lines.append(f"  - Created At: {task.created_at.isoformat()}")
+
+    if task.updated_at:
+        lines.append(f"  - Updated At: {task.updated_at.isoformat()}")
+
+    if task.completed_at:
+        lines.append(f"  - Completed At: {task.completed_at.isoformat()}")
+
+    if task.claude_session_id:
+        lines.append(f"  - Claude Session ID: {task.claude_session_id}")
+
+    # Display all non-empty extra_fields
+    if task.extra_fields:
+        for key, value in sorted(task.extra_fields.items()):
+            if value is not None and value != "":
+                # Format value based on type
+                if isinstance(value, (list, dict)):
+                    import json
+                    value_str = json.dumps(value, ensure_ascii=False)
+                else:
+                    value_str = str(value)
+                lines.append(f"  - {key}: {value_str}")
 
     # Add task ID as HTML comment for round-trip sync
     lines.append(f"  <!-- task_id: {task.id} -->")
@@ -81,13 +109,15 @@ def format_task_entry(task: Task) -> str:
 class HeartbeatSync:
     """Handles synchronization of task state to HEARTBEAT.md."""
 
-    def __init__(self, heartbeat_path: str):
+    def __init__(self, heartbeat_path: str, recent_hours: int = 0):
         """Initialize the heartbeat sync manager.
 
         Args:
             heartbeat_path: Path to the HEARTBEAT.md file
+            recent_hours: Hours to show recently completed tasks (0 = disabled)
         """
         self.heartbeat_path = Path(heartbeat_path)
+        self.recent_hours = recent_hours
 
     def sync(self, state: TaskState) -> bool:
         """Sync task state to HEARTBEAT.md TODO section.
@@ -153,7 +183,7 @@ class HeartbeatSync:
                 break
 
         # Generate new TODO content
-        active_tasks = state.get_active_tasks(include_completed=False)
+        active_tasks = state.get_active_tasks(include_completed=False, recent_hours=self.recent_hours)
         if not active_tasks:
             todo_content = "\nNo active tasks.\n"
         else:

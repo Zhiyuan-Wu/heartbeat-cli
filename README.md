@@ -8,7 +8,9 @@ A Model Context Protocol (MCP) server for managing AI Agent task lists with auto
 - **Task Management**: Create, update, list, and retrieve tasks with auto-generated readable IDs (Task-1, Task-2, etc.)
 - **Persistent Storage**: JSON-based state storage that survives server restarts
 - **Auto-Sync**: Automatic synchronization to HEARTBEAT.md TODO section
-- **Task Lifecycle**: Automatic cleanup of completed tasks after a retention period
+- **Task Lifecycle**: Automatic cleanup of completed tasks after a retention period (default 7 days)
+- **Recent Tasks Display**: Recently completed tasks shown for configurable period (default 4 hours)
+- **Complete Task Info**: All non-empty fields are displayed in HEARTBEAT.md
 - **Batch Updates**: Update multiple task fields in a single operation
 - **Flexible Fields**: Support for custom extra fields
 
@@ -16,7 +18,7 @@ A Model Context Protocol (MCP) server for managing AI Agent task lists with auto
 
 ### Requirements
 
-- Python 3.10 or higher
+- python3 3.10 or higher
 - pip or poetry for package management
 
 ### Install Dependencies
@@ -38,7 +40,7 @@ pip install fastmcp pydantic
 ```bash
 HEARTBEAT_FILE_PATH=/path/to/HEARTBEAT.md \
 HEARTBEAT_STATE_PATH=/path/to/heartbeat_state.json \
-python mcp_server.py
+python3 mcp_server.py
 ```
 
 ### Using CLI Mode
@@ -53,28 +55,28 @@ export HEARTBEAT_FILE_PATH="./HEARTBEAT.md"
 export HEARTBEAT_STATE_PATH="./heartbeat_state.json"
 
 # Create a task
-python cli.py task_create "Implement user authentication"
+python3 cli.py task_create "Implement user authentication"
 
 # Create with ideas and extra fields
-python cli.py task_create "Fix login bug" --ideas '["Check logs", "Reproduce issue"]' --extra-fields '{"priority": "high"}'
+python3 cli.py task_create "Fix login bug" --ideas '["Check logs", "Reproduce issue"]' --extra-fields '{"priority": "high"}'
 
-# List active tasks
-python cli.py task_list
+# List active tasks (includes Pending, Running, and recently completed within 4 hours)
+python3 cli.py task_list
 
 # List all tasks including completed
-python cli.py task_list --include-completed
+python3 cli.py task_list --include-completed
 
 # Get a specific task
-python cli.py task_get Task-1
+python3 cli.py task_get Task-1
 
 # Update task status
-python cli.py task_update Task-1 '{"status": "Running"}'
+python3 cli.py task_update Task-1 '{"status": "Running"}'
 
 # Add progress note (ideas auto-append)
-python cli.py task_update Task-1 '{"ideas": "Progress update"}'
+python3 cli.py task_update Task-1 '{"ideas": "Progress update"}'
 
 # Mark task as complete
-python cli.py task_update Task-1 '{"status": "Complete", "result": "Authentication implemented successfully"}'
+python3 cli.py task_update Task-1 '{"status": "Complete", "result": "Authentication implemented successfully"}'
 ```
 
 ### MCP Client Configuration
@@ -92,6 +94,7 @@ Add to your MCP client configuration:
         "HEARTBEAT_STATE_PATH": "/path/to/heartbeat_state.json",
         "WORKSPACE_PATH": "/path/to/workspace",
         "TASK_RETENTION_DAYS": "7",
+        "TASK_RECENT_HOURS": "4",
         "AUTO_SYNC_ENABLED": "true",
         "LOG_LEVEL": "INFO"
       }
@@ -107,7 +110,8 @@ Add to your MCP client configuration:
 | `HEARTBEAT_FILE_PATH` | No* | `./HEARTBEAT.md` | Path to HEARTBEAT.md file |
 | `HEARTBEAT_STATE_PATH` | No | `<heartbeat_dir>/heartbeat_state.json` | Path to JSON state file |
 | `WORKSPACE_PATH` | No | Current directory | Workspace root directory |
-| `TASK_RETENTION_DAYS` | No | `7` | Days to retain completed tasks |
+| `TASK_RETENTION_DAYS` | No | `7` | Days to retain completed tasks (permanent removal after this period) |
+| `TASK_RECENT_HOURS` | No | `4` | Hours to show recently completed tasks in HEARTBEAT.md (0 = disabled) |
 | `AUTO_SYNC_ENABLED` | No | `true` | Enable auto-sync to HEARTBEAT.md |
 | `LOG_LEVEL` | No | `INFO` | Logging level (DEBUG, INFO, WARNING, ERROR) |
 
@@ -244,7 +248,7 @@ checklist-mcp/
 │   └── test_mcp_server.sh # Integration tests
 ├── mcp_server.py          # MCP server entry point
 ├── cli.py                 # CLI entry point
-├── requirements.txt       # Python dependencies
+├── requirements.txt       # python3 dependencies
 ├── pyproject.toml        # Package configuration
 └── README.md             # This file
 ```
@@ -300,7 +304,7 @@ Completed/Failed tasks are automatically cleaned up after `TASK_RETENTION_DAYS`.
 
 ### Server Won't Start
 
-- Check Python version (3.10+ required)
+- Check python3 version (3.10+ required)
 - Verify dependencies: `pip install -r requirements.txt`
 - Check environment variables are set correctly
 

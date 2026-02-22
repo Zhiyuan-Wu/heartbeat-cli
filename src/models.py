@@ -175,15 +175,33 @@ class TaskState(BaseModel):
             return True
         return False
 
-    def get_active_tasks(self, include_completed: bool = False) -> List[Task]:
+    def get_active_tasks(self, include_completed: bool = False, recent_hours: int = 4) -> List[Task]:
         """Get active tasks.
 
         Args:
-            include_completed: Whether to include completed tasks
+            include_completed: Whether to include all completed tasks
+            recent_hours: Hours to include recently completed tasks (default 4, use 0 to disable)
 
         Returns:
             List of active tasks
         """
+        # Always include Pending and Running tasks
+        active = [t for t in self.tasks if t.status in ("Pending", "Running")]
+
+        # Include recently completed tasks if specified
         if include_completed:
-            return self.tasks
-        return [t for t in self.tasks if t.status in ("Pending", "Running")]
+            # Include all completed tasks
+            active.extend([t for t in self.tasks if t.status in ("Complete", "Fail")])
+        elif recent_hours > 0:
+            # Include recently completed tasks
+            from datetime import datetime, timedelta
+            cutoff = datetime.now() - timedelta(hours=recent_hours)
+            recent = [
+                t for t in self.tasks
+                if t.status in ("Complete", "Fail")
+                and t.completed_at
+                and t.completed_at >= cutoff
+            ]
+            active.extend(recent)
+
+        return active

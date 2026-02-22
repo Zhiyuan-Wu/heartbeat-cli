@@ -33,19 +33,21 @@ def get_config():
 
     retention_days = int(os.getenv("TASK_RETENTION_DAYS", "7"))
     auto_sync = os.getenv("AUTO_SYNC_ENABLED", "true").lower() == "true"
+    recent_hours = int(os.getenv("TASK_RECENT_HOURS", "4"))
 
     return {
         "heartbeat_path": heartbeat_path,
         "state_path": state_path,
         "retention_days": retention_days,
-        "auto_sync": auto_sync
+        "auto_sync": auto_sync,
+        "recent_hours": recent_hours
     }
 
 
 def get_state_and_storage(config):
     """Get initialized state and storage objects."""
     storage = TaskStorage(config["state_path"], retention_days=config["retention_days"])
-    sync = HeartbeatSync(config["heartbeat_path"]) if config["auto_sync"] else None
+    sync = HeartbeatSync(config["heartbeat_path"], recent_hours=config["recent_hours"]) if config["auto_sync"] else None
 
     # Load from storage
     state = storage.load()
@@ -210,9 +212,11 @@ def cmd_task_list(args):
     state, storage, sync = get_state_and_storage(config)
 
     if args.include_completed:
+        # Include all tasks when --include-completed is specified
         tasks = state.tasks
     else:
-        tasks = state.get_active_tasks(include_completed=False)
+        # Default behavior: include active tasks + recently completed (default 4 hours)
+        tasks = state.get_active_tasks(include_completed=False, recent_hours=config["recent_hours"])
 
     # Simplified output format
     print(f"Tasks: {len(tasks)}\n")
@@ -319,7 +323,7 @@ Examples:
     # task_list command
     list_parser = subparsers.add_parser("task_list", help="List tasks")
     list_parser.add_argument("--include-completed", action="store_true",
-                            help="Include completed tasks")
+                            help="Include all completed tasks (not just recent ones)")
 
     # task_get command
     get_parser = subparsers.add_parser("task_get", help="Get a task by ID")
