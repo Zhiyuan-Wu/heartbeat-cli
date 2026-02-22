@@ -16,22 +16,22 @@ Use the **Heartbeat Task Manager CLI** to manage tasks directly from the command
 
 ```bash
 # Create a task
-python cli.py task_create "Raw task description"
+python skills/heartbeat-cli/cli.py task_create "Raw task description"
 
 # List active tasks
-python cli.py task_list
+python skills/heartbeat-cli/cli.py task_list
 
 # Get specific task (full details)
-python cli.py task_get Task-1
+python skills/heartbeat-cli/cli.py task_get Task-1
 
 # Update task status
-python cli.py task_update Task-1 '{"status": "Running"}'
+python skills/heartbeat-cli/cli.py task_update Task-1 '{"status": "Running"}'
 
 # Add progress note (auto-appends to ideas)
-python cli.py task_update Task-1 '{"ideas": "Progress update"}'
+python skills/heartbeat-cli/cli.py task_update Task-1 '{"ideas": "Progress update"}'
 
 # Complete a task
-python cli.py task_update Task-1 '{"status": "Complete", "result": "Done!"}'
+python skills/heartbeat-cli/cli.py task_update Task-1 '{"status": "Complete", "result": "Done!"}'
 ```
 
 ---
@@ -44,12 +44,12 @@ Create a new task with auto-generated ID. When creating a task, record the compl
 
 **Basic Usage:**
 ```bash
-python cli.py task_create "Implement user authentication"
+python skills/heartbeat-cli/cli.py task_create "Implement user authentication"
 ```
 
 **Complete Example:**
 ```bash
-python cli.py task_create "Refactor database layer" \
+python skills/heartbeat-cli/cli.py task_create "Refactor database layer" \
   --raw-reference "/docs/db_refactor_plan.md" \
   --ideas '["Do this after Task-XX", "Analyze current schema", "Design new abstraction"]' \
   --extra-fields '{"priority": "high", "estimated_hours": 8}'
@@ -61,10 +61,10 @@ List tasks with simplified summary output and automated health checks.
 
 ```bash
 # List active tasks (default)
-python cli.py task_list
+python skills/heartbeat-cli/cli.py task_list
 
 # List all tasks including completed
-python cli.py task_list --include-completed
+python skills/heartbeat-cli/cli.py task_list --include-completed
 ```
 
 ### task_get
@@ -72,7 +72,7 @@ python cli.py task_list --include-completed
 Get detailed information about a specific task.
 
 ```bash
-python cli.py task_get Task-1
+python skills/heartbeat-cli/cli.py task_get Task-1
 ```
 
 ### task_update
@@ -81,20 +81,20 @@ Update one or more fields of an existing task. **Ideas are auto-appended** - new
 
 ```bash
 # Update status
-python cli.py task_update Task-1 '{"status": "Running"}'
+python skills/heartbeat-cli/cli.py task_update Task-1 '{"status": "Running"}'
 
 # Add progress note (auto-appended for ideas field)
-python cli.py task_update Task-1 '{"ideas": "Database schema designed"}'
+python skills/heartbeat-cli/cli.py task_update Task-1 '{"ideas": "Database schema designed"}'
 
 # Complete task
-python cli.py task_update Task-1 '{
+python skills/heartbeat-cli/cli.py task_update Task-1 '{
   "status": "Complete",
   "result": "Authentication implemented with JWT",
   "result_file": "/reports/auth_implementation.md"
 }'
 
 # Mark as failed
-python cli.py task_update Task-1 '{
+python skills/heartbeat-cli/cli.py task_update Task-1 '{
   "status": "Fail",
   "result": "Dependency conflict: library X incompatible with version Y"
 }'
@@ -133,18 +133,18 @@ python cli.py task_update Task-1 '{
 
 ```bash
 # 1. Create a task with initial plan
-python cli.py task_create "Write unit tests for user module" \
+python skills/heartbeat-cli/cli.py task_create "Write unit tests for user module" \
   --ideas '["Test login function", "Test registration", "Test password reset"]'
 
 # 2. Start working on it
-python cli.py task_update Task-1 '{"status": "Running"}'
+python skills/heartbeat-cli/cli.py task_update Task-1 '{"status": "Running"}'
 
 # 3. Add progress notes (auto-appended)
-python cli.py task_update Task-1 '{"ideas": "Login tests completed - 5 cases passing"}'
-python cli.py task_update Task-1 '{"ideas": "Registration tests completed"}'
+python skills/heartbeat-cli/cli.py task_update Task-1 '{"ideas": "Login tests completed - 5 cases passing"}'
+python skills/heartbeat-cli/cli.py task_update Task-1 '{"ideas": "Registration tests completed"}'
 
 # 4. Complete the task
-python cli.py task_update Task-1 '{
+python skills/heartbeat-cli/cli.py task_update Task-1 '{
   "status": "Complete",
   "result": "All 15 test cases implemented and passing",
   "result_file": "/reports/user_module_tests.md"
@@ -170,12 +170,12 @@ python cli.py task_update Task-1 '{
 
 **Good Example:**
 ```bash
-python cli.py task_create "Implement user password reset flow with email verification, including rate limiting and security best practices per /docs/security_requirements.md"
+python skills/heartbeat-cli/cli.py task_create "Implement user password reset flow with email verification, including rate limiting and security best practices per /docs/security_requirements.md"
 ```
 
 **Bad Example:**
 ```bash
-python cli.py task_create "Fix auth"
+python skills/heartbeat-cli/cli.py task_create "Fix auth"
 ```
 
 ### Progress Tracking
@@ -184,9 +184,9 @@ Use the `ideas` field for progress notes - they auto-append on update:
 
 ```bash
 # Start with plan
-python cli.py task_create "Refactor API" --ideas '["Analyze endpoints", "Update models"]'
+python skills/heartbeat-cli/cli.py task_create "Refactor API" --ideas '["Analyze endpoints", "Update models"]'
 
 # Update as you progress (each update auto-appends)
-python cli.py task_update Task-1 '{"ideas": "Endpoints analyzed - found 15 to refactor"}'
-python cli.py task_update Task-1 '{"ideas": "Models updated - removed duplicates"}'
+python skills/heartbeat-cli/cli.py task_update Task-1 '{"ideas": "Endpoints analyzed - found 15 to refactor"}'
+python skills/heartbeat-cli/cli.py task_update Task-1 '{"ideas": "Models updated - removed duplicates"}'
 ```
